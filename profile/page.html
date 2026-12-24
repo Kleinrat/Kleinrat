@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f3f6ff">
+<meta name="description" content="Kleinrat 的手绘项目簿，记录开源项目与 GitHub 贡献。">
+<title>Kleinrat · 手绘项目簿</title>
+<style>
+:root{--ink:#2944b4;--type:#1d328b;--fg:#526598;--fog:#eaf0ff;--bg:#fff;--rule:#c5d2f8;--face:Georgia,'Times New Roman',serif;--kai:'Kaiti SC',STKaiti,KaiTi,'Songti SC','Noto Serif CJK SC',serif;color-scheme:light;scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;color:var(--type);font:16px/1.7 -apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;background-color:#edf2ff;background-image:linear-gradient(90deg,#5875d410 1px,transparent 1px),linear-gradient(#5875d410 1px,transparent 1px);background-size:22px 22px;padding:clamp(14px,3.6vw,54px) 5vw 70px}
+a{text-decoration:none;color:inherit}
+a:focus-visible,.days:focus-visible{outline:2px dashed var(--ink);outline-offset:4px}
+main{position:relative;max-width:1060px;margin:auto;padding:0 clamp(30px,5vw,66px);background:#fff;box-shadow:0 20px 50px #1a38831a,5px 6px 0 -1px #fdfdff,5px 6px 0 0 #acbde6,10px 12px 0 -1px #f8faff,10px 12px 0 0 #b5c4ed;border-radius:5px 15px 6px 9px;border:1px solid #b2c3ec}
+main:before{content:"";position:absolute;top:15px;bottom:18px;left:11px;width:12px;background:radial-gradient(circle,#edf2ff 3.5px,#9fb6e9 4.5px,transparent 5px) 0 0/12px 42px repeat-y;opacity:.9}
+main:after{content:"";position:absolute;left:34px;top:0;bottom:0;width:2px;border-right:1px solid #becdf366;border-left:1px solid #becdf355;pointer-events:none}
+header,nav,.me,.github,.legend,.legend div,footer{display:flex;align-items:center}
+header{padding:23px 0 18px;gap:20px;position:relative;justify-content:space-between}
+.me{gap:14px;font:italic bold 25px/1 var(--face);color:var(--ink)}
+.portrait{display:block;position:relative;border-radius:48% 52% 47% 52%;border:1.5px solid #6277d1;width:53px;aspect-ratio:1;background:white;box-shadow:2px 2px 0 #dce5ff;transform:rotate(-4deg);overflow:hidden}
+.portrait img{position:absolute;left:-6.962%;top:-3.165%;width:122.785%;display:block;max-width:none}
+nav{gap:clamp(18px,4vw,44px);margin-left:auto;margin-right:20px}
+nav a,.github{position:relative;font:600 17px/2 var(--kai);letter-spacing:2px}
+nav a:after,.github:after,.title strong:after{content:"";left:-4px;right:-5px;height:5px;bottom:-3px;position:absolute;border-top:1.5px solid currentColor;border-radius:55%;transform:rotate(-3deg) scaleX(0);transition:transform .18s}
+nav a:hover:after,.github:hover:after,nav a[aria-current]:after{transform:rotate(-3deg) scaleX(1)}
+.github{font:italic bold 18px/1.6 var(--face);gap:6px;color:var(--ink);letter-spacing:0}
+.github svg{width:17px;height:17px}
+.section-rule{color:#8298db;display:block;width:100%;height:9px}
+.cover{display:block;width:100%;aspect-ratio:3/1;object-fit:contain;margin:22px 0 8px}
+section{scroll-margin-top:16px}
+h2{margin:27px 0 24px;display:flex;align-items:center;justify-content:center;gap:12px;font:600 clamp(20px,2.2vw,26px)/1.25 var(--kai);letter-spacing:.12em;color:var(--ink)}
+h2 span{white-space:nowrap}
+h2 svg{color:#637bd5;flex:1 1 auto;min-width:0;height:18px}
+h2 svg:last-child{transform:scaleX(-1)}
+.cards{display:grid;gap:19px 24px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.cards:has(.project:nth-child(4):last-child),.cards:has(.project:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+.project{display:grid;grid-template-columns:65px minmax(0,1fr) 16px;align-items:center;position:relative;isolation:isolate;gap:6px 14px;padding:16px 20px 18px;border:1.2px solid #a7baf0;border-radius:3% 97% 3% 97%/97% 4% 96% 3%;box-shadow:2px 3px 0 #edf1ff;transition:transform .18s,box-shadow .18s}
+.project:nth-child(2n){border-radius:95% 4% 96% 4%/4% 94% 5% 94%}
+.project:before{content:"";position:absolute;z-index:-1;inset:-2px 2px 1px -1px;border:1px solid #c4d2fa9c;border-radius:4px 10px 3px 8px;transform:rotate(-.45deg);pointer-events:none}
+.project:hover,.project:focus-visible{background:#f8faff;transform:translateY(-3px) rotate(-.35deg);box-shadow:3px 5px 0 #e8edff}
+.project svg{display:block;width:100%;max-width:68px;overflow:visible}
+.ptext{display:grid;min-width:0;gap:5px}
+.ptext strong{font:italic bold clamp(20px,2.1vw,24px)/1.12 var(--face);overflow-wrap:anywhere;letter-spacing:-.025em}
+.subtitle{line-height:1.5;font-size:13px;color:var(--ink);letter-spacing:.08em}
+.arrow{color:#6983d8;font:22px/1 var(--face);align-self:start}
+.desc{grid-column:1/-1;font-size:14px;color:var(--fg);line-height:1.7;overflow-wrap:anywhere}
+#activity h2{margin-top:39px;margin-bottom:16px}
+.totals{text-align:center;color:var(--fg);font-size:14px;margin-bottom:18px}
+.totals b{font:italic bold 21px var(--face);color:var(--ink)}
+.days{overflow-x:auto;padding:1px 2px 6px;direction:rtl;scrollbar-width:thin;scrollbar-color:#c2cff6 transparent}
+.squares{display:grid;gap:4px;min-width:705px;grid-template-columns:repeat(var(--n),1fr);grid-template-rows:19px repeat(7,auto);direction:ltr}
+.squares span{font-size:11px;white-space:nowrap;line-height:1;color:var(--fg)}
+.squares i,.legend i{display:inline-block;aspect-ratio:1;background:var(--cell);border-radius:24% 16% 25% 12%;border:1px solid #415bd544;transform:rotate(var(--tilt,0))}
+.l0{--cell:#f1f5ff}.l1{--cell:#b6ceff}.l2{--cell:#7399ed}.l3{--cell:#4364d3}.l4{--cell:#1f38a9}
+.squares i:hover{outline:1px solid var(--ink);outline-offset:1px}
+.legend{margin:8px 1px 26px;justify-content:space-between;font-size:12px;color:var(--fg)}
+.legend div{gap:5px}.legend i{width:12px}
+footer{justify-content:space-between;padding:17px 0 24px;font:italic 16px/1.5 var(--face);color:var(--ink)}
+footer a:last-child{font:15px var(--kai);letter-spacing:1px}footer a:hover{text-decoration:underline}
+@media(max-width:960px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}main:after{display:none}.project{padding:14px;gap:7px 12px;grid-template-columns:52px minmax(0,1fr) 14px}}
+@media(max-width:680px){body{padding:10px 10px 25px}main{padding:0 16px;border-radius:4px;box-shadow:3px 5px 0 #d8e1fa}main:before{display:none}header{padding:15px 0 12px;gap:10px}.portrait{width:39px}.me{font-size:19px;gap:7px}nav{gap:15px;margin-right:4px}nav a{font-size:15px;letter-spacing:0}nav a:first-child{display:none}.github{font-size:14px;gap:3px}.github svg{width:13px}.cover{margin:16px 0 0}h2{gap:5px;margin:20px 0 16px}.cards,.cards:has(.project:nth-child(4):last-child),.cards:has(.project:nth-child(2):last-child){grid-template-columns:1fr;gap:13px}.project{grid-template-columns:57px minmax(0,1fr) 17px;padding:13px 15px;gap:5px 12px}.project svg{grid-row:1/3;align-self:center}.desc{font-size:12px;grid-column:2/-1}.ptext{gap:3px}.subtitle{display:none}#activity h2{margin-top:29px}.legend{font-size:11px;margin-bottom:18px}.days{margin-right:-5px}.totals{margin-bottom:13px}footer{padding:15px 0 19px}}
+@media(max-width:370px){.github{font-size:0}.github svg{width:18px;height:18px}nav{gap:12px}.project{grid-template-columns:48px minmax(0,1fr) 15px;padding:12px;gap:5px 9px}}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body id="top">
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">@@HATCH@@
+<defs>
+<symbol id="divider" viewBox="0 0 924 9" preserveAspectRatio="none"><path d="M2 5Q185 1 405 4T921 4M16 6Q267 2 388 4T905 5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width=".78"/></symbol>
+<symbol id="spark" viewBox="0 0 400 18" preserveAspectRatio="none"><path d="M2 10Q86 7 364 9M98 10L356 8M386 1Q386 9 378 9Q386 9 386 17Q386 9 394 9Q386 9 386 1Z" fill="none" stroke="currentColor" stroke-width=".9"/><circle cx="369" cy="9" r="1.6" fill="currentColor"/></symbol>
+</defs></svg>
+<main>
+<header>
+<a class="me" href="#top"><span class="portrait"><img src="avatar.png" alt="" width="194"></span>Kleinrat</a>
+<nav aria-label="手记导航"><a href="#top" aria-current="page">扉页</a><a href="#projects">项目</a><a href="#activity">足迹</a></nav>
+<a class="github" href="https://github.com/Kleinrat" aria-label="访问 Kleinrat 的 GitHub">GitHub<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16L16 4M6 4L16 3.8 15.5 14M5 16L14 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></a>
+</header>
+<svg class="section-rule" aria-hidden="true"><use href="#divider"/></svg>
+<img class="cover" src="kleinrat.png" alt="Kleinrat · 洛琪希伏在书页上写字，旁边画着月牙、星星与羽毛笔。" fetchpriority="high">
+<section id="projects">
+<h2><svg aria-hidden="true"><use href="#spark"/></svg><span>手边的项目</span><svg aria-hidden="true"><use href="#spark"/></svg></h2>
+<div class="cards">@@PROJECTS@@</div>
+</section>
+<section id="activity">
+<h2><svg aria-hidden="true"><use href="#spark"/></svg><span>代码足迹</span><svg aria-hidden="true"><use href="#spark"/></svg></h2>
+@@CALENDAR@@
+</section>
+<svg class="section-rule" aria-hidden="true"><use href="#divider"/></svg>
+<footer><a href="https://github.com/Kleinrat?tab=repositories">✧ &nbsp; Kleinrat / GitHub</a><a href="#top">返回扉页 ↑</a></footer>
+</main>
+<script>
+const nav=document.querySelectorAll('nav a')
+function mark(){
+ const now=window.scrollY<80?'#top':window.innerHeight+window.scrollY>=document.body.scrollHeight-8?'#activity':'#projects'
+ nav.forEach(a=>a.hash===now?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'))
+}
+window.addEventListener('scroll',mark,{passive:true})
+mark()
+</script>
+</body></html>

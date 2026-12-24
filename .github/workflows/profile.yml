@@ -1,0 +1,52 @@
+name: Refresh illustrated profile
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 */4 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: illustrated-profile
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  generate:
+    if: github.repository == 'Kleinrat/Kleinrat' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build public project index and site
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node profile/build.mjs
+      - name: Publish changed profile links
+        run: |
+          git add -- README.md assets/projects/
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Update hand-drawn project index'
+            git push origin HEAD:main
+          fi
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+  publish:
+    needs: generate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

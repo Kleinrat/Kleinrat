@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 842 56" width="842" height="56">
+<title>翻开手绘主页</title>
+<style>:root{color:#2742b1}@media(prefers-color-scheme:dark){:root{color:#b9cdff}}</style>
+<g stroke="currentColor" stroke-width=".9" fill="none" stroke-linecap="round">
+<path d="M10 28Q181 25 326 28M516 28Q716 26 832 28M71 29Q200 25 309 28M543 29Q666 25 783 28" opacity=".65"/>
+<path d="M345 18Q345 28 335 28Q345 28 345 38Q345 28 355 28Q345 28 345 18ZM497 18Q497 28 487 28Q497 28 497 38Q497 28 507 28Q497 28 497 18Z"/>
+<path d="M465 33l10-10m-8 0h8v8" stroke-width="1.5"/>
+</g><text x="414" y="34" font-size="16" text-anchor="middle" font-weight="600" letter-spacing="2.4" font-family="Kaiti SC,STKaiti,Songti SC,serif" fill="currentColor">翻开手绘主页</text></svg>
