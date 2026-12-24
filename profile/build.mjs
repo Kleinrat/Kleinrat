@@ -76,13 +76,20 @@ const hatch='<defs><pattern id="h" width="2.8" height="2.8" patternUnits="userSp
 const svg=(w,h,label,content)=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'"><title>'+esc(label)+'</title><style>'+colors+'</style>'+hatch+content+'</svg>\n'
 const label=p=>p.title+' · '+p.subtitle
 export function card(p,small){
-  const title=esc(clip(p.title,small?12:15))
+  // Allow for wide capital letters in repository names at both card sizes.
+  let line='', em=0
+  for(const ch of p.title){
+    const glyph=/[WMwm]/.test(ch) ? 1.14 : /[A-Z]/.test(ch) ? 0.83 : /[iltrjf. -]/.test(ch) ? 0.44 : 0.68
+    if(em+glyph>(small?8.6:10.2)){line+='…';em+=1;break}
+    line+=ch
+    em+=glyph
+  }
+  const title=esc(line)
   const serif='font-family="Georgia,Times New Roman,serif" font-style="italic" font-weight="bold" fill="var(--type)"'
   const icon=ink[p.icon]
-  if(small)return svg(150,108,label(p),'<g transform="translate(39 4)">'+icon+'</g><text x="75" y="93" text-anchor="middle" '+serif+' font-size="18">'+title+'</text>')
+  if(small)return svg(150,108,label(p),'<g transform="translate(39 4)">'+icon+'</g><text x="75" y="93" text-anchor="middle" '+serif+' font-size="'+Math.min(18,Math.floor(144/em))+'">'+title+'</text>')
   const pos=p.icon==='moonfriction'?12:p.icon==='moontrip'?26:18
-  const len=title.replace(/[^MWA-Z]/g,'').length*.3+title.length
-  const size=Math.min(23,Math.round(310/len))
+  const size=Math.min(23,Math.floor((196-pos)/em))
   return svg(284,89,label(p),'<g transform="translate('+pos+' 10)">'+icon+'</g><g transform="translate('+(pos+83)+' 0)"><text x="0" y="40" '+serif+' font-size="'+size+'">'+title+'</text><text x="1" y="65" font-family="PingFang SC,Microsoft YaHei,sans-serif" font-size="15" letter-spacing="1.8" fill="var(--fg)">'+esc(p.subtitle)+'</text></g>')
 }
 function readme(projects){
