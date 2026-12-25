@@ -4,7 +4,6 @@ import {resolve} from 'node:path'
 
 const owner = 'Kleinrat'
 const site = 'https://kleinrat.github.io/Kleinrat/'
-const ink = JSON.parse(readFileSync(new URL('./ink.json',import.meta.url)))
 const featured = new Map([
   [1451521526, ['MoonFriction','表格数据校验','moonfriction','检查表格中的重复编号、字段类型和跨表引用。']],
   [1413417557, ['MoonTrip','旅行路书规划','moontrip','为杭州和成都排一份路书，看看换一站要花多少时间。']],
@@ -71,34 +70,31 @@ async function activity(){
   if(!c?.weeks?.length||result.errors)throw new Error(result.errors?.[0]?.type||'No calendar data')
   return c
 }
-const colors=':root{--ink:#2742bf;--type:#1c3299;--fg:#52659b;--fog:#eaf0ff;--bg:white}@media(prefers-color-scheme:dark){:root{--ink:#b3caff;--type:#c6d9ff;--fg:#a3b8e0;--fog:#263956;--bg:#0d1117}}'
-const hatch='<defs><pattern id="h" width="2.8" height="2.8" patternUnits="userSpaceOnUse" patternTransform="rotate(39)"><path d="M.3 0V3" stroke="var(--ink)" stroke-opacity=".58" stroke-width=".84"/></pattern></defs>'
-const svg=(w,h,label,content)=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'"><title>'+esc(label)+'</title><style>'+colors+'</style>'+hatch+content+'</svg>\n'
+const colors=':root{--ink:#272727;--type:#222;--fg:#545454}@media(prefers-color-scheme:dark){:root{--ink:#ccc;--type:#f0f0f0;--fg:#bdbdbd}}'
+const svg=(w,h,label,content)=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'"><title>'+esc(label)+'</title><style>'+colors+'</style>'+content+'</svg>\n'
 const label=p=>p.title+' · '+p.subtitle
 export function card(p,small){
-  // Allow for wide capital letters in repository names at both card sizes.
-  let line='', em=0
+  let line='',em=0
   for(const ch of p.title){
-    const glyph=/[WMwm]/.test(ch) ? 1.14 : /[A-Z]/.test(ch) ? 0.83 : /[iltrjf. -]/.test(ch) ? 0.44 : 0.68
-    if(em+glyph>(small?8.6:10.2)){line+='…';em+=1;break}
+    const width=/[WMwm]/.test(ch) ? 1.14 : /[A-Z]/.test(ch) ? .83 : /[iltrjf. -]/.test(ch) ? .44 : .68
+    if(em+width>(small?10.5:16)){line+='…';em+=1;break}
     line+=ch
-    em+=glyph
+    em+=width
   }
-  const title=esc(line)
-  const serif='font-family="Georgia,Times New Roman,serif" font-style="italic" font-weight="bold" fill="var(--type)"'
-  const icon=ink[p.icon]
-  if(small)return svg(150,108,label(p),'<g transform="translate(39 4)">'+icon+'</g><text x="75" y="93" text-anchor="middle" '+serif+' font-size="'+Math.min(18,Math.floor(144/em))+'">'+title+'</text>')
-  const pos=p.icon==='moonfriction'?12:p.icon==='moontrip'?26:18
-  const size=Math.min(23,Math.floor((196-pos)/em))
-  return svg(284,89,label(p),'<g transform="translate('+pos+' 10)">'+icon+'</g><g transform="translate('+(pos+83)+' 0)"><text x="0" y="40" '+serif+' font-size="'+size+'">'+title+'</text><text x="1" y="65" font-family="PingFang SC,Microsoft YaHei,sans-serif" font-size="15" letter-spacing="1.8" fill="var(--fg)">'+esc(p.subtitle)+'</text></g>')
+  const width=small?190:420, height=small?77:95
+  const size=Math.min(small?20:24,Math.floor((width-26)/em))
+  return svg(width,height,label(p),
+    '<g text-anchor="middle"><text x="50%" y="'+(small?29:37)+'" font-family="Georgia,Times New Roman,serif" font-style="italic" font-weight="bold" font-size="'+size+'" fill="var(--type)">'+esc(line)+'</text>'+
+    '<text x="50%" y="'+(small?53:64)+'" font-size="'+(small?14:15)+'" font-family="PingFang SC,Microsoft YaHei,sans-serif" letter-spacing="1.4" fill="var(--fg)">'+esc(p.subtitle)+'</text></g>'+
+    '<path d="M9 '+(height-6)+'q'+(width*.5)+' -3 '+(width-18)+' -.6" stroke="var(--ink)" opacity=".38" stroke-width=".9" fill="none"/>')
 }
 function readme(projects){
-  const head='<p align="center">\n  <a href="'+site+'"><img src="./assets/kleinrat.png" alt="Kleinrat · 洛琪希的手绘书页，点击打开完整手绘主页" width="100%"></a><br>\n  <a href="'+site+'"><img src="./assets/notebook.svg" width="100%" alt="翻开手绘主页"></a><br>\n'
+  const head='<p align="center">\n  <a href="'+site+'"><img src="./assets/paper.jpg" alt="Kleinrat · 洛琪希在海边伏案书写，点击打开完整手绘主页" width="100%"></a><br>\n  <a href="'+site+'"><img src="./assets/notebook.svg" width="100%" alt="翻开手绘主页"></a><br>\n'
   const rows=[]
-  for(let i=0;i<projects.length;i+=3){
-    rows.push(projects.slice(i,i+3).map(p=>{
+  for(let i=0;i<projects.length;i+=2){
+    rows.push(projects.slice(i,i+2).map(p=>{
       const src='./assets/projects/'+p.id
-      return '<a href="'+p.url+'" title="'+esc(label(p))+'"><picture><source media="(max-width: 660px)" srcset="'+src+'-small.svg"><img src="'+src+'.svg" alt="'+esc(label(p))+'" width="33%"></picture></a>'
+      return '<a href="'+p.url+'" title="'+esc(label(p))+'"><picture><source media="(max-width: 660px)" srcset="'+src+'-small.svg"><img src="'+src+'.svg" alt="'+esc(label(p))+'" width="49%"></picture></a>'
     }).join(''))
   }
   return head+'  '+rows.join('<br>\n  ')+'\n</p>\n'
@@ -122,11 +118,11 @@ function calendar(c){
   return '<div class="totals">过去一年共 <b>'+Number(c.totalContributions)+'</b> 次贡献</div><div class="days" tabindex="0" aria-label="GitHub 每日贡献"><div class="squares" style="--n:'+weeks.length+'">'+months+cells+'</div></div><div class="legend"><time>截至 '+esc(last)+'</time><div>少 <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> 多</div></div>'
 }
 function entry(p){
-  return '<a class="project" href="'+p.url+'"><svg viewBox="0 0 70 68" aria-hidden="true">'+ink[p.icon]+'</svg><span class="ptext"><strong>'+esc(p.title)+'</strong><span class="subtitle">'+esc(p.subtitle)+'</span></span><span class="arrow" aria-hidden="true">↗</span><span class="desc">'+esc(p.body)+'</span></a>'
+  return '<a class="project" href="'+p.url+'"><span class="ptext"><strong>'+esc(p.title)+'</strong><span class="subtitle">'+esc(p.subtitle)+'</span></span><span class="arrow" aria-hidden="true">↗</span><span class="desc">'+esc(p.body)+'</span></a>'
 }
 export function render(projects,cal){
-  const slots={HATCH:hatch,PROJECTS:projects.map(entry).join('\n'),CALENDAR:calendar(cal)}
-  return readFileSync(new URL('./page.html',import.meta.url),'utf8').replace(/@@(HATCH|PROJECTS|CALENDAR)@@/g,(_,key)=>slots[key])
+  const slots={PROJECTS:projects.map(entry).join('\n'),CALENDAR:calendar(cal)}
+  return readFileSync(new URL('./page.html',import.meta.url),'utf8').replace(/@@(PROJECTS|CALENDAR)@@/g,(_,key)=>slots[key])
 }
 export function build(repos,cal){
   const projects=select(repos)
@@ -147,7 +143,7 @@ export function build(repos,cal){
   if(old.split(start).length!==2||old.split(end).length!==2||old.indexOf(start)>old.indexOf(end))throw new Error('Missing or invalid project markers')
   writeFileSync(path,old.slice(0,old.indexOf(start))+start+'\n'+readme(projects)+old.slice(old.indexOf(end)))
   mkdirSync('_site',{recursive:true})
-  for(const f of ['kleinrat.png','avatar.png'])copyFileSync('assets/'+f,'_site/'+f)
+  for(const f of ['kleinrat.png','avatar.png','noir.png'])copyFileSync('assets/'+f,'_site/'+f)
   writeFileSync('_site/index.html',page)
   console.log('Projects:',projects.map(p=>p.name).join(', '),'| Contribution calendar:',cal?.totalContributions??'unavailable')
 }
