@@ -1,6 +1,8 @@
-import {mkdirSync,readFileSync,writeFileSync,readdirSync,unlinkSync,copyFileSync} from 'node:fs'
+import {existsSync,mkdirSync,readFileSync,writeFileSync,readdirSync,unlinkSync,copyFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {resolve} from 'node:path'
+import {esc,card,activitySheet,readme} from './folio.mjs'
+export {esc,card}
 
 const owner = 'Kleinrat'
 const site = 'https://kleinrat.github.io/Kleinrat/'
@@ -20,7 +22,6 @@ const classes = [
   ['app','应用程序',/\b(ios|android|mobile|flutter|desktop|macos|swift|kotlin|app)\b|小程序|桌面应用/],
   ['web','网站开发',/\b(website|web|site|homepage|html|css|react|vue|svelte|frontend|portfolio)\b|网站|网页|前端/]
 ]
-export const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const clean = s=>String(s??'').replace(/[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/g,' ').replace(/\s+/g,' ').trim()
 function clip(s,n){
   let size=0,txt=''
@@ -70,35 +71,6 @@ async function activity(){
   if(!c?.weeks?.length||result.errors)throw new Error(result.errors?.[0]?.type||'No calendar data')
   return c
 }
-const colors=':root{--ink:#272727;--type:#222;--fg:#545454}@media(prefers-color-scheme:dark){:root{--ink:#ccc;--type:#f0f0f0;--fg:#bdbdbd}}'
-const svg=(w,h,label,content)=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'"><title>'+esc(label)+'</title><style>'+colors+'</style>'+content+'</svg>\n'
-const label=p=>p.title+' · '+p.subtitle
-export function card(p,small){
-  let line='',em=0
-  for(const ch of p.title){
-    const width=/[WMwm]/.test(ch) ? 1.14 : /[A-Z]/.test(ch) ? .83 : /[iltrjf. -]/.test(ch) ? .44 : .68
-    if(em+width>(small?10.5:16)){line+='…';em+=1;break}
-    line+=ch
-    em+=width
-  }
-  const width=small?190:420, height=small?77:95
-  const size=Math.min(small?20:24,Math.floor((width-26)/em))
-  return svg(width,height,label(p),
-    '<g text-anchor="middle"><text x="50%" y="'+(small?29:37)+'" font-family="Georgia,Times New Roman,serif" font-style="italic" font-weight="bold" font-size="'+size+'" fill="var(--type)">'+esc(line)+'</text>'+
-    '<text x="50%" y="'+(small?53:64)+'" font-size="'+(small?14:15)+'" font-family="PingFang SC,Microsoft YaHei,sans-serif" letter-spacing="1.4" fill="var(--fg)">'+esc(p.subtitle)+'</text></g>'+
-    '<path d="M9 '+(height-6)+'q'+(width*.5)+' -3 '+(width-18)+' -.6" stroke="var(--ink)" opacity=".38" stroke-width=".9" fill="none"/>')
-}
-function readme(projects){
-  const head='<p align="center">\n  <a href="'+site+'"><img src="./assets/paper.jpg" alt="Kleinrat · 洛琪希在海边伏案书写，点击打开完整手绘主页" width="100%"></a><br>\n  <a href="'+site+'"><img src="./assets/notebook.svg" width="100%" alt="翻开手绘主页"></a><br>\n'
-  const rows=[]
-  for(let i=0;i<projects.length;i+=2){
-    rows.push(projects.slice(i,i+2).map(p=>{
-      const src='./assets/projects/'+p.id
-      return '<a href="'+p.url+'" title="'+esc(label(p))+'"><picture><source media="(max-width: 660px)" srcset="'+src+'-small.svg"><img src="'+src+'.svg" alt="'+esc(label(p))+'" width="49%"></picture></a>'
-    }).join(''))
-  }
-  return head+'  '+rows.join('<br>\n  ')+'\n</p>\n'
-}
 function calendar(c){
   const weeks=c?.weeks
   if(!weeks?.length)return '<p><a href="https://github.com/Kleinrat#year-list-container">在 GitHub 查看贡献记录 ↗</a></p>'
@@ -129,9 +101,15 @@ export function build(repos,cal){
   const page=render(projects,cal)
   const dir='assets/projects/'
   const files=new Map()
-  for(const p of projects){
-    files.set(p.id+'.svg',card(p,false))
-    files.set(p.id+'-small.svg',card(p,true))
+  for(const [i,p] of projects.entries()){
+    const side=i%2?'right':i===projects.length-1?'full':'left'
+    files.set(p.id+'.svg',card(p,false,side))
+    files.set(p.id+'-small.svg',card(p,true,side))
+  }
+  // A temporary API failure must not overwrite the last good contribution sheet.
+  for(const small of [false,true]){
+    const name=small?'activity-small.svg':'activity.svg'
+    if(cal?.weeks?.length||!existsSync(dir+name))files.set(name,activitySheet(cal,small))
   }
   mkdirSync(dir,{recursive:true})
   for(const name of readdirSync(dir)){
@@ -141,7 +119,7 @@ export function build(repos,cal){
   const path='README.md',old=readFileSync(path,'utf8')
   const start='<!-- projects:start -->',end='<!-- projects:end -->'
   if(old.split(start).length!==2||old.split(end).length!==2||old.indexOf(start)>old.indexOf(end))throw new Error('Missing or invalid project markers')
-  writeFileSync(path,old.slice(0,old.indexOf(start))+start+'\n'+readme(projects)+old.slice(old.indexOf(end)))
+  writeFileSync(path,old.slice(0,old.indexOf(start))+start+'\n'+readme(projects,site)+old.slice(old.indexOf(end)))
   mkdirSync('_site',{recursive:true})
   for(const f of ['kleinrat.png','avatar.png','noir.png'])copyFileSync('assets/'+f,'_site/'+f)
   writeFileSync('_site/index.html',page)
